@@ -62,8 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  const others = [...PROGRAMS.filter((x) => x.id !== p.id).map((x) => ({ href: `program.html?id=${x.id}`, icon: x.icon, title: x.title, card: x.card })),
-    { href: "konsultasi.html", icon: "compass", title: "Consulting & Advisory", card: "Membekali profesional dengan keterampilan dan pengetahuan yang dibutuhkan dalam peran sebagai konsultan bisnis strategis." }];
+  const others = PROGRAMS.filter((x) => x.id !== p.id).map((x) => ({ href: `program.html?id=${x.id}`, icon: x.icon, title: x.title, card: x.card }));
+  const isMpp = p.type === "mpp";
+  const count = p.subs ? `${p.subs.length} Program` : isMpp ? `${p.modules.length} Modul` : `${p.list.length} Program`;
 
   /* ---------- Header & overview ---------- */
   const header = `
@@ -74,8 +75,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <h1>${e(p.title)}</h1>
       <p class="lead">${e(p.card)}</p>
       <div class="pg-meta">
-        <span>${icon("briefcase")} Category: <b>Banking</b></span>
-        ${p.subs ? `<span>${icon("layers")} <b>${p.subs.length}</b> Program</span>` : `<span>${icon("layers")} <b>${p.list.length}</b> Program</span>`}
+        <span>${icon("briefcase")} Category: <b>${e(p.category || "Banking")}</b></span>
+        <span>${icon("layers")} <b>${count}</b></span>
       </div>
     </div>
   </section>`;
@@ -84,8 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
   <section class="section">
     <div class="container pg-overview">
       <div>
-        <span class="eyebrow">Overview</span>
-        <h2>${e(niceTitle(p.heading))}</h2>
+        <span class="eyebrow">${isMpp ? e(p.heading) : "Overview"}</span>
+        <h2>${e(isMpp ? p.tagline : niceTitle(p.heading))}</h2>
         <p class="pg-lead">${e(p.intro)}</p>
         <div class="btn-row mt-24">
           <a class="btn btn-primary" href="https://wa.me/6285210000389" target="_blank" rel="noopener">${icon("whatsapp")} Contact us</a>
@@ -98,7 +99,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Isi utama ---------- */
   let main = "";
-  if (p.subs) {
+  if (isMpp) {
+    main = `
+    <section class="section bg-soft" id="program-list">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Modul Program</span>
+          <h2>${e(p.modules_heading)}</h2>
+          <p>${e(p.modules_intro)}</p>
+        </div>
+        <div class="bk-layout">
+          <nav class="bk-nav" aria-label="Daftar modul">
+            <label class="sr-only" for="bkSelect">Pilih modul</label>
+            <select class="input bk-select" id="bkSelect">${p.modules.map((m, i) => `<option value="${i}">${i + 1}. ${e(m.t)}${m.optional ? " (Opsional)" : ""}</option>`).join("")}</select>
+            <ol class="bk-list">${p.modules.map((m, i) => `
+              <li><button type="button" data-sub="${i}"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="tt">${e(m.t)}<small>${m.optional ? "Modul opsional" : "Modul inti"}</small></span></button></li>`).join("")}
+            </ol>
+          </nav>
+          <article class="bk-panel" id="bkPanel" aria-live="polite"></article>
+        </div>
+      </div>
+    </section>
+    <section class="section bg-navy">
+      <div class="container pg-overview" style="align-items:start">
+        <div>
+          <span class="eyebrow">${e(p.deep_label)}</span>
+          <h2>${e(p.deep_heading)}</h2>
+          <p style="color:#c9cfec;line-height:1.85;margin:0">${e(p.deep_text)}</p>
+        </div>
+        <ul class="mpp-topics">${p.deep_topics.map((x) => `<li>${icon("checkCircle")}<span>${e(x)}</span></li>`).join("")}</ul>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">${e(p.formats_label)}</span>
+          <h2>${e(p.formats_heading)}</h2>
+          <p>${e(p.formats_intro)}</p>
+        </div>
+        <div class="grid grid-3">${p.formats.map((f) => `
+          <div class="card card-flat center"><span class="ic orange" style="margin-inline:auto">${icon(f.icon)}</span><h4 class="mb-0">${e(f.t)}</h4></div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  } else if (p.subs) {
     const subs = p.subs;
     main = `
     <section class="section bg-soft" id="program-list">
@@ -169,15 +213,15 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="pg-contact">
         <div>
           <span class="eyebrow">Project Info</span>
-          <h2>Tertarik dengan program ini?</h2>
-          <p>Bila anda memiliki pertanyaan atau ingin menjalin kerjasama dalam pelatihan ini, silakan hubungi kami.</p>
+          <h2>${e(p.cta_heading || "Tertarik dengan program ini?")}</h2>
+          <p>${e(p.cta_text || "Bila anda memiliki pertanyaan atau ingin menjalin kerjasama dalam pelatihan ini, silakan hubungi kami.")}</p>
           <div class="btn-row mt-24">
             <a class="btn btn-primary btn-lg" href="https://wa.me/6285210000389" target="_blank" rel="noopener">${icon("whatsapp")} Contact us</a>
             <a class="btn btn-ghost-light btn-lg" href="kontak.html#form">Hubungi Kami</a>
           </div>
         </div>
         <ul class="pg-info">
-          <li>${icon("briefcase")}<span><small>Category</small>Banking</span></li>
+          <li>${icon("briefcase")}<span><small>Category</small>${e(p.category || "Banking")}</span></li>
           <li>${icon("phone")}<span><small>Contact</small><a href="https://wa.me/6285210000389" target="_blank" rel="noopener">0852 1000 0389</a></span></li>
           <li>${icon("mapPin")}<span><small>Address</small>Cikarang Technopark Building, Jl. Inti I Blok C1 No. 7, Lippo Cikarang, Bekasi</span></li>
         </ul>
@@ -198,17 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   root.innerHTML = header + overview + main + contact;
 
-  /* ---------- Interaksi sub-program perbankan ---------- */
-  if (p.subs) {
-    const subs = p.subs;
-    const panel = document.getElementById("bkPanel");
-    const sel = document.getElementById("bkSelect");
-    const btns = [...document.querySelectorAll(".bk-list button")];
-
-    const render = (i, scroll) => {
-      const s = subs[i];
-      const cov = s.coverage.map(parseCoverage);
-      panel.innerHTML = `
+  /* ---------- Isi panel: sub-program Perbankan ---------- */
+  const bankPanel = (s, i) => {
+    const cov = s.coverage.map(parseCoverage);
+    return `
         <header class="bk-head">
           <span class="n">${String(i + 1).padStart(2, "0")}</span>
           <div>
@@ -234,27 +271,93 @@ document.addEventListener("DOMContentLoaded", () => {
               <ul class="dot-list">${c.topics.map((x) => `<li>${e(x)}</li>`).join("")}</ul>
             </div>`).join("")}
           </div>
+        </div>`;
+  };
+
+  /* ---------- Isi panel: modul MPP ---------- */
+  const SEC_ICONS = ["info", "layers", "target", "lightbulb", "chart", "checkCircle", "heart", "compass", "users"];
+  const mppItem = (it) => `
+    <div class="mi-card">
+      ${it.n || it.tags.length ? `<div class="mi-top">${it.n ? `<span class="mi-n">${e(it.n)}</span>` : "<span></span>"}${it.tags.map((g) => `<span class="badge badge-blue">${e(g)}</span>`).join("")}</div>` : ""}
+      ${it.t ? `<h5>${e(it.t)}</h5>` : ""}
+      ${it.q ? `<p class="mi-q">${e(it.q)}</p>` : ""}
+      ${it.d ? `<p>${e(it.d)}</p>` : ""}
+      ${it.list.length ? `<ul class="dot-list">${it.list.map((x) => `<li>${e(x)}</li>`).join("")}</ul>` : ""}
+      ${it.chips.length ? `<div class="mi-chips">${it.chips.map((c) => `<span>${e(c)}</span>`).join("")}</div>` : ""}
+    </div>`;
+  const mppPanel = (m, i) => {
+    const d = m.detail;
+    const note = (n) => n.label
+      ? `<div class="callout mt-16"><b>${e(n.label)}.</b> ${e(n.text)}</div>`
+      : n.small ? `<p class="mi-source">${e(n.text)}</p>` : `<p>${e(n.text)}</p>`;
+    const compact = (items) => items.length > 4 && items.every((it) => !it.d && !it.q && !it.list.length && !it.chips.length);
+    return `
+        <header class="bk-head">
+          <span class="n">${String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <h3>${e(d.title)}</h3>
+            <span class="badge ${m.optional ? "badge-orange" : "badge-blue"}">${m.optional ? "Modul opsional" : "Modul inti"}</span>
+          </div>
+        </header>
+        <div class="bk-sec">
+          <h4>${icon("info")} Tentang Modul</h4>
+          ${d.intro.map((x) => x.small ? `<p class="mi-source">${e(x.text)}</p>` : `<p>${e(x.text)}</p>`).join("")}
+          ${d.stat || d.facilitator ? `<div class="mi-facts">
+            ${d.stat ? `<div class="mi-stat"><b>${e(d.stat.num)}</b><span>${e(d.stat.cap)}</span></div>` : ""}
+            ${d.facilitator ? `<div class="mi-fac"><span class="ic">${icon("user")}</span><div><small>Fasilitator</small><b>${e(d.facilitator.name)}</b><span>${e(d.facilitator.bio)}</span></div></div>` : ""}
+          </div>` : ""}
         </div>
+        ${d.sections.map((s, k) => `
+        <div class="bk-sec">
+          <h4>${icon(SEC_ICONS[k % SEC_ICONS.length])} ${e(s.label || s.heading)}</h4>
+          ${s.label ? `<h5 class="mi-h">${e(s.heading)}</h5>` : ""}
+          ${s.lead ? `<p>${e(s.lead)}</p>` : ""}
+          ${s.notes.map(note).join("")}
+          ${s.bars.length ? `<div class="mi-bars">${s.bars.map((b) => `
+            <div class="mi-bar"><span class="lbl">${e(b.label)}</span><span class="track"><i style="width:${parseInt(b.value, 10) || 0}%"></i></span><b>${e(b.value)}</b></div>`).join("")}
+          </div>` : ""}
+          ${s.items.length ? `<div class="mi-grid ${compact(s.items) ? "compact" : ""}">${s.items.map(mppItem).join("")}</div>` : ""}
+          ${s.chips.length ? `<div class="mi-chips">${s.chips.map((c) => `<span>${e(c)}</span>`).join("")}</div>` : ""}
+          ${s.after.map(note).join("")}
+        </div>`).join("")}
+        ${d.faq.length ? `
+        <div class="bk-sec">
+          <h4>${icon("message")} Pertanyaan Seputar Modul</h4>
+          <div class="accordion mt-16" data-single>${d.faq.map((f, k) => `
+            <div class="acc-item ${k === 0 ? "is-open" : ""}"><button class="acc-q" aria-expanded="${k === 0}">${e(f.q)}<span class="pm">${icon("plus")}</span></button>
+            <div class="acc-a"><div><div class="inner">${e(f.a)}</div></div></div></div>`).join("")}
+          </div>
+        </div>` : ""}`;
+  };
+
+  /* ---------- Daftar kiri + panel kanan (Perbankan & MPP) ---------- */
+  const entries = p.subs || (isMpp ? p.modules : null);
+  if (entries) {
+    const panel = document.getElementById("bkPanel");
+    const sel = document.getElementById("bkSelect");
+    const btns = [...document.querySelectorAll(".bk-list button")];
+    let cur = 0;
+    const render = (i, scroll) => {
+      panel.innerHTML = (p.subs ? bankPanel(entries[i], i) : mppPanel(entries[i], i)) + `
         <footer class="bk-foot">
           <button type="button" class="btn btn-outline btn-sm" data-step="-1" ${i === 0 ? "disabled" : ""}>${icon("arrowLeft")} Sebelumnya</button>
-          <span class="xs muted">${i + 1} / ${subs.length}</span>
-          <button type="button" class="btn btn-blue btn-sm" data-step="1" ${i === subs.length - 1 ? "disabled" : ""}>Berikutnya ${icon("arrowRight")}</button>
+          <span class="xs muted">${i + 1} / ${entries.length}</span>
+          <button type="button" class="btn btn-blue btn-sm" data-step="1" ${i === entries.length - 1 ? "disabled" : ""}>Berikutnya ${icon("arrowRight")}</button>
         </footer>`;
+      initAccordions(panel);
       btns.forEach((b, k) => { b.classList.toggle("is-active", k === i); b.setAttribute("aria-current", k === i ? "true" : "false"); });
       sel.value = String(i);
-      history.replaceState(null, "", `#sub-${i + 1}`);
+      history.replaceState(null, "", `#${p.subs ? "sub" : "modul"}-${i + 1}`);
       if (scroll) document.getElementById("program-list").scrollIntoView({ behavior: "smooth", block: "start" });
       cur = i;
     };
-
-    let cur = 0;
-    btns.forEach((b) => b.addEventListener("click", () => render(Number(b.dataset.sub), window.innerWidth < 992)));
+    btns.forEach((b) => b.addEventListener("click", () => render(Number(b.dataset.sub), true)));
     sel.addEventListener("change", () => render(Number(sel.value), false));
     panel.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-step]"); if (!b) return;
-      render(Math.min(subs.length - 1, Math.max(0, cur + Number(b.dataset.step))), true);
+      render(Math.min(entries.length - 1, Math.max(0, cur + Number(b.dataset.step))), true);
     });
-    const fromHash = Number((location.hash.match(/sub-(\d+)/) || [])[1]);
-    render(fromHash >= 1 && fromHash <= subs.length ? fromHash - 1 : 0, false);
+    const fromHash = Number((location.hash.match(/(?:sub|modul)-(\d+)/) || [])[1]);
+    render(fromHash >= 1 && fromHash <= entries.length ? fromHash - 1 : 0, false);
   }
 });

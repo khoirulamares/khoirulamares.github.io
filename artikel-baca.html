@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MBV Training &amp; Consulting</title>
+  <meta name="description" content="Artikel MBV Training & Consulting seputar pelatihan dan pengembangan SDM.">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=2026120119">
+  <script src="assets/js/i18n.js?v=2026120119"></script>
+  <script src="assets/js/i18n-en.js?v=2026120119"></script>
+</head>
+<body data-page="article">
+<div id="site-header"></div>
+
+<main id="article"></main>
+
+<div id="site-footer"></div>
+<script src="assets/js/site.js?v=2026120119"></script>
+<script src="assets/js/articles.js?v=2026120119"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const root = document.getElementById("article");
+    const a = ARTICLES.find((x) => x.id === new URLSearchParams(location.search).get("id"));
+    if (!a) {
+      root.innerHTML = `<section class="section"><div class="container container-narrow"><div class="empty">${icon("search")}<h3>Artikel tidak ditemukan</h3><p class="muted">Tautan artikel tidak valid atau artikel sudah tidak tersedia.</p><a class="btn btn-blue" href="artikel.html">Lihat semua artikel</a></div></div></section>`;
+      return;
+    }
+    const block = (b) => b.h ? `<h2>${esc(b.h)}</h2>`
+      : b.ul ? `<ul class="dot-list">${b.ul.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+      : b.ol ? `<ol class="num-list">${b.ol.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`
+      : `<p>${esc(b.p)}</p>`;
+    const others = ARTICLES.filter((x) => x.id !== a.id).slice(0, 3);
+    root.innerHTML = `
+    <section class="page-header art-head">
+      <div class="container container-narrow">
+        <ol class="crumbs"><li><a href="index.html">Home</a></li><li>${icon("chevronRight")}</li><li><a href="artikel.html">Article</a></li><li>${icon("chevronRight")}</li><li>${esc(a.cat)}</li></ol>
+        <span class="eyebrow">${esc(a.cat)}</span>
+        <h1>${esc(a.title)}</h1>
+        <p class="lead">${esc(a.desc)}</p>
+        <div class="art-meta"><span>${icon("calendar")} ${esc(a.date)}</span><span>${icon("clock")} ${readTime(a)}</span><span>${icon("user")} Tim MBV Training & Consulting</span></div>
+      </div>
+    </section>
+    <section class="section" style="padding-top:32px">
+      <div class="container container-narrow">
+        <figure class="art-cover"><img src="${a.img}" alt="${esc(a.title)}"></figure>
+        <article class="art-body">${a.body.map(block).join("")}</article>
+        ${a.cta ? `<div class="art-cta"><p>${esc(a.cta.text)}</p><a class="btn btn-primary" href="${a.cta.href}">${esc(a.cta.label)} ${icon("arrowRight")}</a></div>` : ""}
+        <div class="art-back"><a class="link-arrow" href="artikel.html">${icon("arrowLeft")} Kembali ke semua artikel</a></div>
+      </div>
+    </section>
+    ${others.length ? `
+    <section class="section bg-soft">
+      <div class="container">
+        <div class="section-head-row"><div class="section-head"><span class="eyebrow">Artikel Lainnya</span><h2 class="mb-0">Baca juga</h2></div><a class="link-arrow" href="artikel.html">Semua artikel ${icon("arrowRight")}</a></div>
+        <div class="grid grid-3">${others.map((x) => `
+          <a class="article-card" href="artikel-baca.html?id=${x.id}">
+            <div class="media"><img src="${x.img}" alt="" loading="lazy"></div>
+            <div class="body"><div class="meta-line"><span>${esc(x.cat)}</span><span class="dot"></span><span>${esc(x.date)}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></div>
+          </a>`).join("")}
+        </div>
+      </div>
+    </section>` : ""}`;
+  });
+</script>
+</body>
+</html>

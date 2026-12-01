@@ -125,9 +125,37 @@ const NAV = [
     { label: "Facility", href: "fasilitas.html", icon: "monitor" },
     { label: "Contact", href: "kontak.html", icon: "phone" },
   ]},
-  { label: "Corporate Training", href: "corporate-training.html", page: "corporate" },
-  { label: "Consulting & Advisory", href: "konsultasi.html", page: "consulting" },
-  { label: "Public Training", href: "public-training.html", page: "public" },
+  { label: "Corporate Training", page: "corporate", children: [
+    { label: "Semua Program", href: "corporate-training.html", icon: "layers", all: true },
+    { label: "Pelatihan Perbankan", href: "program.html?id=perbankan", icon: "bank" },
+    { label: "Pelatihan Sales & Marketing", href: "program.html?id=sales-marketing", icon: "megaphone" },
+    { label: "Pelatihan Pelayanan Pelanggan", href: "program.html?id=pelayanan-pelanggan", icon: "message" },
+    { label: "Pelatihan Direksi & Senior", href: "program.html?id=direksi-senior", icon: "target" },
+    { label: "Pelatihan Masa Persiapan Pensiun", href: "program.html?id=mpp", icon: "sprout" },
+    { label: "Pelatihan Perkantoran", href: "program.html?id=perkantoran", icon: "monitor" },
+  ]},
+  { label: "Consulting & Advisory", page: "consulting", children: [
+    { label: "Semua Layanan", href: "konsultasi.html", icon: "layers", all: true },
+    { label: "Konsultan Perbankan", href: "konsultasi.html#konsultan-perbankan", icon: "bank" },
+    { label: "Konsultan Asuransi", href: "konsultasi.html#konsultan-asuransi", icon: "shield" },
+    { label: "Konsultan Pembuatan SOP", href: "konsultasi.html#konsultan-sop", icon: "clipboard" },
+    { label: "Konsultan Agribisnis & Pertanian Terpadu", href: "konsultasi.html#konsultan-agribisnis", icon: "sprout" },
+    { label: "Konsultan Minyak & Gas", href: "konsultasi.html#konsultan-migas", icon: "zap" },
+    { label: "Konsultan Manajemen Investasi", href: "konsultasi.html#konsultan-investasi", icon: "trendingUp" },
+    { label: "Konsultan Kapal Penangkapan Ikan", href: "konsultasi.html#konsultan-kapal-ikan", icon: "compass" },
+    { label: "Konsultan Perikanan", href: "konsultasi.html#konsultan-perikanan", icon: "globe" },
+    { label: "Konsultan Industri Konveksi", href: "konsultasi.html#konsultan-konveksi", icon: "briefcase" },
+  ]},
+  { label: "Digital Training", page: "public", children: [
+    { label: "Semua Kelas", href: "public-training.html", icon: "layers", all: true },
+    { label: "AI Productivity", href: "public-training.html?kategori=ai", icon: "spark" },
+    { label: "AI Automation & Agent", href: "public-training.html?kategori=automation", icon: "zap" },
+    { label: "Data Analytics & BI", href: "public-training.html?kategori=data", icon: "chart" },
+    { label: "Data Engineering", href: "public-training.html?kategori=engineering", icon: "database" },
+    { label: "Bisnis, Marketing & HR", href: "public-training.html?kategori=business", icon: "briefcase" },
+    { label: "Web & Vibe Coding", href: "public-training.html?kategori=web", icon: "code" },
+    { label: "Bantuan Pendaftaran", href: "bantuan-pendaftaran.html", icon: "info", sep: true },
+  ]},
   { label: "Article", href: "artikel.html", page: "article" },
   { label: "FAQ", href: "faq.html", page: "faq" },
 ];
@@ -141,7 +169,7 @@ function renderHeader() {
       <li class="nav-item">
         <button class="nav-link ${n.page === current ? "is-current" : ""}" aria-haspopup="true" aria-expanded="false">${n.label} ${icon("chevronDown")}</button>
         <ul class="dropdown">${n.children.map((c) => `
-          <li><a href="${c.href}"><span class="di">${icon(c.icon)}</span><b>${c.label}</b></a></li>`).join("")}
+          <li class="${c.all ? "dd-all" : ""}${c.sep ? " dd-sep" : ""}"><a href="${c.href}"><span class="di">${icon(c.icon)}</span><b>${c.label}</b></a></li>`).join("")}
         </ul>
       </li>`;
     return `<li class="nav-item"><a class="nav-link ${n.page === current ? "is-current" : ""}" href="${n.href}">${n.label}</a></li>`;
@@ -216,8 +244,8 @@ function renderFooter() {
         <ul class="footer-links">
           <li><a href="corporate-training.html">Corporate Training</a></li>
           <li><a href="konsultasi.html">Consulting & Advisory</a></li>
-          <li><a href="public-training.html">Public Training</a></li>
-          <li><a href="cek-pesanan.html">Cek Pesanan</a></li>
+          <li><a href="public-training.html">Digital Training</a></li>
+          <li><a href="bantuan-pendaftaran.html">Bantuan Pendaftaran</a></li>
         </ul>
       </div>
       <div>
@@ -307,15 +335,20 @@ const CLIENTS = [
   ["pegadaian", "PT Pegadaian"], ["bri-finance", "BRI Finance"], ["brins", "BRI Insurance"], ["askrindo", "Askrindo Syariah"],
   ["jamkrindo", "Jamkrindo"], ["bpjs-kesehatan", "BPJS Kesehatan"], ["lpdb-kumkm", "LPDB KUMKM"], ["lpmukp", "LPMUKP KKP"],
   ["panasonic", "Panasonic"], ["jababeka", "Jababeka"], ["trimitra", "PT Trimitra Chitrahasta"], ["kospin-jasa", "Kospin Jasa"], ["prakerja", "Kartu Prakerja"],
+  /* Belum ada logo: tampil sebagai kotak nama. Jika logo sudah ada, simpan di assets/img/clients/ lalu isi nama filenya (tanpa .png). */
+  ["", "Bank Bukopin"], ["", "Bank Nagari"], ["", "Bank Sulselbar"], ["", "Indofarma"],
+  ["", "Daikin"], ["", "LPPI"], ["", "Asbanda"], ["", "BNF Timor Leste"],
 ];
 function initClientLogos() {
   $$("[data-clients='marquee']").forEach((el) => {
-    const imgs = CLIENTS.map(([f, n]) => `<img src="assets/img/clients/${f}.png" alt="${n}" loading="lazy">`).join("");
+    const imgs = CLIENTS.filter(([f]) => f).map(([f, n]) => `<img src="assets/img/clients/${f}.png" alt="${n}" loading="lazy">`).join("");
     el.innerHTML = `<div class="marquee-track">${imgs}${imgs.replace(/alt="/g, 'aria-hidden="true" alt="')}</div>`;
   });
   $$("[data-clients='grid']").forEach((el) => {
-    el.innerHTML = CLIENTS.map(([f, n]) => `<div title="${n}"><img src="assets/img/clients/${f}.png" alt="${n}" loading="lazy"></div>`).join("")
-      + `<div class="more">Bank Bukopin, Bank Nagari, Bank Sulselbar, Indofarma, Daikin, LPPI, Asbanda, BNF Timor Leste & lainnya</div>`;
+    el.innerHTML = CLIENTS.map(([f, n]) => f
+      ? `<div title="${n}"><img src="assets/img/clients/${f}.png" alt="${n}" loading="lazy"></div>`
+      : `<div class="name" title="${n}"><span>${n}</span></div>`).join("")
+      + `<div class="more"><span>dan lainnya</span></div>`;
   });
 }
 
@@ -337,6 +370,28 @@ document.addEventListener("DOMContentLoaded", () => {
   initClientLogos();
   initImgFallback();
   initReveal();
+});
+
+/* Link dengan #anchor dari halaman lain (mis. dropdown Consulting): header/footer disisipkan
+   lewat JS sehingga posisi bergeser, jadi gulir ulang ke target setelah halaman siap. */
+document.addEventListener("DOMContentLoaded", () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id && document.getElementById(id);
+  if (!el) return;
+  el.classList.add("is-in");
+  const html = document.documentElement;
+  let userMoved = false;
+  ["wheel", "touchstart", "keydown"].forEach((t) => addEventListener(t, () => { userMoved = true; }, { once: true, passive: true }));
+  const go = () => {
+    if (userMoved || html.classList.contains("i18n-pending")) return;
+    el.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  requestAnimationFrame(go);
+  if (html.classList.contains("i18n-pending")) {
+    const mo = new MutationObserver(() => { if (!html.classList.contains("i18n-pending")) { mo.disconnect(); requestAnimationFrame(go); } });
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+  }
+  window.addEventListener("load", () => requestAnimationFrame(go), { once: true });
 });
 
 /* Hero: kolase foto sedikit miring mengikuti kursor (desktop saja) */

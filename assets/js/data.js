@@ -1,8 +1,8 @@
 /* ==========================================================================
-   DATA PUBLIC TRAINING · MBV Training & Consulting
-   Seluruh kelas Public Training diambil dari rancangan kelas Lesatra
+   DATA DIGITAL TRAINING · MBV Training & Consulting
+   Seluruh kelas Digital Training diambil dari rancangan kelas Lesatra
    (judul, deskripsi, materi, jadwal, harga, testimoni). Semua halaman
-   Public Training membaca dari file ini.
+   Digital Training membaca dari file ini.
    ========================================================================== */
 
 /* Harga promo untuk semua kelas (harga coret memakai `price` tiap kelas).
@@ -71,7 +71,7 @@ const BENEFITS = [
 
 /* Ketentuan kelas */
 const COMMON_NOTES = [
-  "Setelah pembayaran, Anda mendapat link grup WhatsApp kelas. Semua koordinasi seperti link Zoom, materi, rekaman, dan pengumuman dibagikan di grup tersebut.",
+  "Setelah pembayaran, link grup WhatsApp kelas tampil di halaman konfirmasi dan dikirim ke email Anda. Semua koordinasi seperti link Zoom, materi, rekaman, dan pengumuman dibagikan di grup tersebut.",
   "Rekaman dan modul kelas dibagikan di grup WhatsApp maksimal 1×24 jam setelah sesi selesai.",
   "E-Certificate diterbitkan setelah peserta hadir minimal 80% sesi dan mengisi formulir feedback.",
   "Tempat Anda diamankan setelah pembayaran terverifikasi. Kuota kelas terbatas agar interaksi tetap optimal.",
@@ -81,8 +81,8 @@ const COMMON_NOTES = [
 const COMMON_FAQ = [
   { q: "Apakah kelas ini cocok untuk pemula?", a: "Level setiap kelas tercantum di halaman ini. Materi disusun bertahap dari dasar hingga praktik, dan Anda bisa bertanya langsung saat sesi live maupun di grup WhatsApp kelas." },
   { q: "Bagaimana jika saya berhalangan hadir saat live class?", a: "Semua sesi direkam dan rekamannya dibagikan di grup WhatsApp kelas. Untuk E-Certificate, kehadiran minimal 80% tetap diperlukan." },
-  { q: "Apakah bisa mendaftar untuk tim atau perusahaan?", a: "Bisa. Pilih \"Tim / Kolektif\" di halaman pendaftaran. Ada potongan otomatis 5% untuk 3 sampai 4 peserta dan 10% untuk 5 peserta atau lebih. Tersedia juga pembayaran tempo (invoice) untuk perusahaan/instansi." },
-  { q: "Metode pembayaran apa saja yang tersedia?", a: "QRIS, Virtual Account (BCA, Mandiri, BNI, BRI, BSI, Permata), e-wallet (GoPay, OVO, DANA, ShopeePay), serta pembayaran tempo untuk perusahaan." },
+  { q: "Bagaimana cara mendaftar?", a: "Klik Daftar Sekarang, lalu isi data diri dan bayar di halaman Mayar. Setelah pembayaran berhasil, Anda diarahkan kembali ke web MBV untuk bergabung ke grup WhatsApp kelas." },
+  { q: "Metode pembayaran apa saja yang tersedia?", a: "Pembayaran diproses melalui Mayar dengan pilihan QRIS, Virtual Account, dan e-wallet. Bukti pembayaran dikirim otomatis ke email Anda." },
   { q: "Bagaimana kebijakan refund?", a: "Refund 100% dapat diajukan maksimal 7 hari sebelum kelas dimulai, atau jika kelas dibatalkan oleh MBV. Setelah itu, Anda tetap bisa reschedule ke batch berikutnya." },
 ];
 
@@ -101,10 +101,20 @@ function dateRange(d, M) {
   return sameMonth ? `${f.getUTCDate()}${join}${one(l, true)}` : `${one(f, f.getUTCFullYear() !== l.getUTCFullYear())}${join}${one(l, true)}`;
 }
 
+/* Link pendaftaran & pembayaran Mayar tiap kelas (diisi tim MBV), contoh:
+   AIP: "https://namatoko.myr.id/pl/ai-productivity"
+   Di pengaturan produk Mayar, isi Redirect URL setelah pembayaran dengan:
+   https://<domain-web>/sukses.html?kelas=<id kelas>   (id kelas: lihat "id" tiap kelas di bawah)
+   Selama masih kosong, tombol "Daftar Sekarang" mengarah ke WhatsApp admin. */
+const MAYAR_LINKS = {
+  AIP: "https://mbv-digital-training.myr.id/pl/ai-productivity-untuk-profesional", APA: "", CLB: "", WAA: "", AAO: "", SDO: "", RAG: "", N8N: "",
+  DAL: "", ADB: "", SQP: "", DEC: "", PBI: "", KPF: "", CHA: "", ABT: "",
+  SEN: "", DED: "", DSC: "", DMA: "", AMA: "", AHR: "", WVC: "",
+};
+
 /* Link grup WhatsApp tiap kelas (diisi tim MBV), contoh:
    AIP: "https://chat.whatsapp.com/AbCdEf123456"
-   Selama masih kosong, tombol "Gabung grup WhatsApp" mengarah ke WhatsApp admin
-   dengan pesan berisi nomor pesanan peserta. */
+   Selama masih kosong, tombol "Gabung grup WhatsApp" mengarah ke WhatsApp admin. */
 const WA_GROUPS = {
   AIP: "", APA: "", CLB: "", WAA: "", AAO: "", SDO: "", RAG: "", N8N: "",
   DAL: "", ADB: "", SQP: "", DEC: "", PBI: "", KPF: "", CHA: "", ABT: "",
@@ -133,6 +143,7 @@ function makeCourse(o) {
     schedule: o.sessions.map((s, i) => ({ ...s, day: _D[d[i].getUTCDay()], dd: d[i].getUTCDate(), mm: _MS[d[i].getUTCMonth()] })),
     benefits: BENEFITS,
     waGroup: o.waGroup || WA_GROUPS[o.code] || "",
+    mayarUrl: o.mayarUrl || MAYAR_LINKS[o.code] || "",
   };
 }
 
@@ -1940,41 +1951,3 @@ const COURSES = [
   ]
  }
 ].map(makeCourse);
-
-/* Metode pembayaran. fee: { flat, pct } */
-const PAYMENT_METHODS = [
-  { group: "Rekomendasi", items: [
-    { id: "qris", name: "QRIS", label: "QRIS", color: "#121a4a", fee: { pct: 0.7 }, type: "qris", tag: "Semua e-wallet & m-banking" },
-  ]},
-  { group: "Virtual Account", items: [
-    { id: "bca", name: "BCA Virtual Account", label: "BCA", color: "#0060AF", fee: { flat: 4000 }, type: "va", prefix: "39358" },
-    { id: "mandiri", name: "Mandiri Virtual Account", label: "Mandiri", color: "#003D79", fee: { flat: 4000 }, type: "va", prefix: "89608" },
-    { id: "bni", name: "BNI Virtual Account", label: "BNI", color: "#F15A23", fee: { flat: 4000 }, type: "va", prefix: "8808" },
-    { id: "bri", name: "BRI Virtual Account", label: "BRI", color: "#00529C", fee: { flat: 4000 }, type: "va", prefix: "26215" },
-    { id: "bsi", name: "BSI Virtual Account", label: "BSI", color: "#00A39D", fee: { flat: 4000 }, type: "va", prefix: "9009" },
-    { id: "permata", name: "Permata Virtual Account", label: "Permata", color: "#1E8A3B", fee: { flat: 4000 }, type: "va", prefix: "8625" },
-  ]},
-  { group: "E-Wallet", items: [
-    { id: "gopay", name: "GoPay", label: "GoPay", color: "#00AA13", fee: { pct: 2 }, type: "ewallet" },
-    { id: "ovo", name: "OVO", label: "OVO", color: "#4C3494", fee: { pct: 1.5 }, type: "ewallet" },
-    { id: "dana", name: "DANA", label: "DANA", color: "#118EEA", fee: { pct: 1.5 }, type: "ewallet" },
-    { id: "shopeepay", name: "ShopeePay", label: "SPay", color: "#EE4D2D", fee: { pct: 2 }, type: "ewallet" },
-  ]},
-  { group: "Perusahaan / Instansi", items: [
-    { id: "invoice", name: "Pembayaran Tempo (Invoice)", label: "B2B", color: "#293790", fee: { flat: 0 }, type: "invoice", tag: "NET 14 untuk PT/CV/Instansi" },
-  ]},
-];
-
-/* Kode voucher */
-const VOUCHERS = {
-  MBV10: { type: "pct", value: 10, max: 50000, label: "Diskon 10% (maks. Rp50rb)" },
-  HEMAT25: { type: "flat", value: 25000, label: "Potongan Rp25.000" },
-  ALUMNI15: { type: "pct", value: 15, max: 75000, label: "Diskon alumni 15% (maks. Rp75rb)" },
-};
-
-/* Potongan pendaftaran kolektif (otomatis) */
-const GROUP_DISCOUNTS = [
-  { min: 5, pct: 10 },
-  { min: 3, pct: 5 },
-];
-const MAX_PARTICIPANTS = 20;

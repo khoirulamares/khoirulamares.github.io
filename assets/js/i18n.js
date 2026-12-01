@@ -5,7 +5,7 @@
      teks yang cocok dengan kamus I18N_EN (assets/js/i18n-en.js) diganti otomatis,
      termasuk konten yang dibuat JavaScript (header, footer, checkout, dsb).
    - Teks yang tidak ada di kamus dibiarkan apa adanya. Ini disengaja untuk
-     isi kelas Public Training (dibawakan dalam Bahasa Indonesia), nama orang,
+     isi kelas Digital Training (dibawakan dalam Bahasa Indonesia), nama orang,
      data legal, dan istilah teknis yang memang sudah berbahasa Inggris.
    - Pilihan bahasa disimpan di localStorage ("mbv_lang").
    Cara menambah terjemahan: tambahkan pasangan "teks Indonesia": "English"
