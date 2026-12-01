@@ -205,6 +205,8 @@ function renderHeader() {
 }
 
 function langSwitch() {
+  // Tombol ID/EN hanya tampil jika fitur dua bahasa diaktifkan (MBV_I18N_ENABLED di i18n.js)
+  if (typeof MBV_I18N_ENABLED !== "undefined" && !MBV_I18N_ENABLED) return "";
   const cur = typeof MBV_LANG !== "undefined" ? MBV_LANG : "id";
   return `<div class="lang-switch" role="group" aria-label="Language">${["id", "en"].map((l) =>
     `<button type="button" data-lang="${l}" class="${cur === l ? "is-active" : ""}" aria-pressed="${cur === l}" lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`;

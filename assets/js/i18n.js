@@ -12,7 +12,15 @@
    di assets/js/i18n-en.js. Untuk teks dengan angka/variabel, pakai I18N_PATTERNS.
    ========================================================================== */
 
+/* SAKLAR FITUR DUA BAHASA
+   false = tombol ID/EN disembunyikan dan web selalu tampil dalam Bahasa Indonesia
+           (pilihan EN yang pernah tersimpan di browser pengunjung diabaikan).
+   true  = tombol ID/EN tampil kembali dan terjemahan EN aktif seperti semula.
+   Kamus terjemahan (i18n-en.js) tetap disimpan, jadi cukup ubah nilai ini. */
+const MBV_I18N_ENABLED = false;
+
 const MBV_LANG = (() => {
+  if (!MBV_I18N_ENABLED) return "id";
   // 1) URL (?lang=) selalu menang, 2) pilihan tersimpan, 3) default Indonesia.
   // Akses localStorage dibungkus terpisah karena bisa diblokir browser.
   const q = new URLSearchParams(location.search).get("lang");
